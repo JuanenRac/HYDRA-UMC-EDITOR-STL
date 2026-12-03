@@ -46,3 +46,17 @@ def test_an_unknown_language_falls_back_to_english_and_an_unknown_key_to_itself(
 
 def test_portuguese_formats_its_placeholders() -> None:
     assert i18n.t("pt", "status_model_loaded", count=3, model="ar3") == "3 peça(s) carregada(s) para ar3."
+
+
+def test_the_password_field_of_the_push_form_has_an_eye_worded_in_every_language() -> None:
+    from pathlib import Path
+
+    qml = (Path(i18n.__file__).parent / "qml" / "Main.qml").read_text(encoding="utf-8")
+    assert "echoMode: pwEye1.revealed ? TextInput.Normal : TextInput.Password" in qml
+    assert "echoMode: TextInput.Password }" not in qml
+    assert "onClicked: revealed = !revealed" in qml
+    for lang, table in i18n.TRANSLATIONS.items():
+        for key in ("push_show_password", "push_hide_password"):
+            assert table.get(key), (lang, key)
+            if lang != "en":
+                assert table[key] != i18n.TRANSLATIONS["en"][key], (lang, key)

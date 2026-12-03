@@ -149,6 +149,20 @@ ApplicationWindow {
         }
     }
 
+    // The eye of a password field: it sits inside the field, shows what was typed on a press and hides it again on the next; its label says what the next press does.
+    component EyeButton: ToolButton {
+        property bool revealed: false
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: revealed ? "\uD83D\uDE48" : "\uD83D\uDC41"
+        flat: true
+        focusPolicy: Qt.TabFocus
+        Accessible.name: ui(revealed ? "push_hide_password" : "push_show_password")
+        ToolTip.visible: hovered
+        ToolTip.text: Accessible.name
+        onClicked: revealed = !revealed
+    }
+
     component GameField: TextField {
         id: gameField
         implicitHeight: 38
@@ -410,7 +424,7 @@ ApplicationWindow {
                 GameField { id: pushPortField; text: "3000"; Layout.preferredWidth: 70 }
             }
             GameField { id: pushUsernameField; Layout.fillWidth: true; placeholderText: ui("push_username_placeholder") }
-            GameField { id: pushPasswordField; Layout.fillWidth: true; placeholderText: ui("push_password_placeholder"); echoMode: TextInput.Password }
+            GameField { id: pushPasswordField; Layout.fillWidth: true; placeholderText: ui("push_password_placeholder"); echoMode: pwEye1.revealed ? TextInput.Normal : TextInput.Password; rightPadding: 44; EyeButton { id: pwEye1 } }
             ListLabel { text: ui("push_category_label") }
             GameField { id: pushCategoryField; Layout.fillWidth: true }
             RowLayout {
