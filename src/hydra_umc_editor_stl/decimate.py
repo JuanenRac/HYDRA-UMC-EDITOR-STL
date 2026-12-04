@@ -18,6 +18,7 @@ import numpy as np
 from stl import mesh as stl_mesh
 
 from .stl_ops import StlOpsError, _part_path, _read_mesh, _save_mesh_atomically
+from hydra_umc_editor_stl.finite import is_finite
 
 LITE_DIRNAME = ".lite"
 DEFAULT_RATIO = 0.2
@@ -50,7 +51,7 @@ def cluster_decimate(vectors: np.ndarray, cells: int) -> np.ndarray:
 def decimate_to_ratio(vectors: np.ndarray, ratio: float) -> np.ndarray:
     """A copy of the triangles reduced to about `ratio` of their number (never more than the original, never fewer than a few).
     A `ratio` of 1 or more returns the triangles unchanged; a ratio that is not a number in (0, 1] is refused."""
-    if not isinstance(ratio, (int, float)) or not math.isfinite(ratio) or ratio <= 0:
+    if not isinstance(ratio, (int, float)) or not is_finite(ratio) or ratio <= 0:
         raise ValueError(f"the ratio must be a number above 0 and up to 1, got {ratio!r}")
     finite = vectors[np.isfinite(vectors).all(axis=(1, 2))]
     if ratio >= 1.0 or len(finite) <= MIN_TRIANGLES:
