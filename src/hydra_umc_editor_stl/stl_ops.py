@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 from stl import mesh as stl_mesh
+from hydra_umc_editor_stl.finite import is_finite
 
 STL_TRASH_DIRNAME = ".trash"
 STL_SUFFIXES = (".stl",)
@@ -229,7 +230,7 @@ def transform_part(
     # converts it to the unit the model declares in its metadata. `translate_mm` is the old name of `translate`.
     if translate_mm is not None:
         translate = translate_mm
-    if not all(math.isfinite(v) for v in (*translate, *rotate_deg, scale)):
+    if not all(is_finite(v) for v in (*translate, *rotate_deg, scale)):
         raise StlOpsError("translation, rotation and scale must be finite numbers")
     if scale <= 0:
         raise StlOpsError(f"scale must be a positive number, got {scale}")
