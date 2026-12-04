@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 - **A number too large for a float is refused instead of failing with an overflow:** every check of a finite number now goes through one helper, and a test keeps `math.isfinite` from being called anywhere else in the package.
 
+## [0.2.3] - Password eye, mesh credit with pushed models and assembled view tests
+
 - **The password field of the push form has an eye:** it shows what was typed and hides it again (hidden by default, label in the eight languages). A test covers it and a new check (tools/check_password_eye.py, run by its own workflow) fails when a hidden field without an eye is added.
 
 - **The assembled view is tested against a stand-in for the kinematics of the SUITE checkout:** robots of the two families and pick-and-place machines placed part by part in the unit of their meshes, a checkout that is missing or fails to import, the search path restored afterwards, the quaternion of any rotation and the bounds of rotated parts.
