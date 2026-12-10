@@ -48,6 +48,17 @@ from .mesh_check import check_stl
 from .model_catalog import ModelInfo, is_independent_parts_category
 from .stl_ops import StlOpsError, _read_mesh
 
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """A 3xx answer is an error, never a new request: urllib would copy the credential to whatever address the answer names."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+_open_url = urllib.request.build_opener(_NoRedirects()).open
+
+
 REQUEST_TIMEOUT_S = 20.0
 
 # HYDRA-UMC-SERVER accepts a JSON body of at most 50 MB (express.json);
@@ -240,7 +251,7 @@ class ServerClient:
             headers["Authorization"] = f"Bearer {self.token}"
         request = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_S) as resp:
+            with _open_url(request, timeout=REQUEST_TIMEOUT_S) as resp:
                 answer = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             message = f"HTTP {e.code}"
