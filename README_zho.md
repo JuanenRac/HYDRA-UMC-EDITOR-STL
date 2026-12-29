@@ -176,6 +176,28 @@ HYDRA-UMC-SUITE 所提供的每个机器人/机器模型的真实 STL 部件。�
   `default_ecosystem_root()`），始终可被覆盖（`--cli` 上的 `--root`，
   GUI 中的"浏览"），并且会在多次 GUI 启动之间被记住（`settings.py`）。
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="机械臂零件" width="100%">
+</p>
+
+<p align="center"><em>公共模型库中某个机械臂的零件及其大小，以及 3D 预览。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="贴片机" width="100%">
+</p>
+
+<p align="center"><em>由 167 个零件组装的贴片机，每个零件都可在列表中编辑。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="已选零件" width="100%">
+</p>
+
+<p align="center"><em>选中一个零件：可替换、移到回收文件夹、更改颜色或进行变换。</em></p>
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 | 位置 |
@@ -305,7 +327,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         把 STL 文件的真实三角形作为 Qt Quick 3D 几何体
 ├── tests/                      针对真实生成的 STL 文件的真实测试
 ├── docs/                       项目文档
-├── images/                     媒体和应用图标
+├── images/                     README 横幅和截图
 ├── tools/                      项目工具和 CI 检查
 ├── .github/                    CI 工作流和 Issue 模板
 ├── build.sh / build.bat        venv + 可编辑安装（dev+gui 附加项）+ 编译检查 + 测试

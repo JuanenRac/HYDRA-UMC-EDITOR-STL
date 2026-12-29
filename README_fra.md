@@ -203,6 +203,28 @@ produit, pas seulement comme une habitude interne.
   dans la GUI) et mémorisée entre les lancements de la GUI
   (`settings.py`).
 
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="Pièces d'un bras robot" width="100%">
+</p>
+
+<p align="center"><em>Les pièces d'un bras robot de la bibliothèque publique de modèles, avec leur taille, et l'aperçu 3D.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="Machine de placement" width="100%">
+</p>
+
+<p align="center"><em>Une machine de placement assemblée à partir de ses 167 pièces, chacune modifiable depuis la liste.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="Pièce sélectionnée" width="100%">
+</p>
+
+<p align="center"><em>Une pièce sélectionnée : la remplacer, la déplacer vers la corbeille, changer sa couleur ou la transformer.</em></p>
+
 ## 🔒 Sécurité et protection
 
 | Menace | Défense | Où |
@@ -338,7 +360,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         Les vrais triangles d'un fichier STL comme géométrie Qt Quick 3D
 ├── tests/                      Vrais tests contre de vrais fichiers STL générés
 ├── docs/                       documents du projet
-├── images/                     Médias et icônes de l'application
+├── images/                     Bannière et captures du README
 ├── tools/                      outils du projet et vérifications de la CI
 ├── .github/                    workflow de CI et modèles de tickets
 ├── build.sh / build.bat        venv + installation éditable (extras dev+gui) + vérification de compilation + tests

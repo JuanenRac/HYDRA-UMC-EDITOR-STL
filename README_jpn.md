@@ -197,6 +197,28 @@ HYDRA-UMC-EDITOR-STL は、HYDRA-UMC-STUDIO と HYDRA-UMC-SUITE が配布する
   `--root`、GUI の「参照」）、GUI の起動をまたいで記憶されます
   （`settings.py`）。
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="ロボットアームの部品" width="100%">
+</p>
+
+<p align="center"><em>公開モデルライブラリのロボットアームの部品とそのサイズ、および 3D プレビュー。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="チップマウンター" width="100%">
+</p>
+
+<p align="center"><em>167 個の部品で組み上げたチップマウンター。一覧から各部品を編集できます。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="選択した部品" width="100%">
+</p>
+
+<p align="center"><em>部品を 1 つ選択した状態：置き換え、ごみ箱フォルダーへの移動、色の変更、変形ができます。</em></p>
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 防御 | 場所 |
@@ -331,7 +353,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         STL ファイルの実際の三角形を Qt Quick 3D のジオメトリとして提供
 ├── tests/                      実際に生成した実在の STL ファイルに対する実在のテスト
 ├── docs/                       プロジェクトの文書
-├── images/                     メディアとアプリアイコン
+├── images/                     README のバナーとスクリーンショット
 ├── tools/                      プロジェクトのツールと CI の検査
 ├── .github/                    CI ワークフローと Issue テンプレート
 ├── build.sh / build.bat        venv + 編集可能インストール（dev+gui エクストラ）+ コンパイルチェック + テスト

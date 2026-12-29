@@ -202,6 +202,28 @@ di prodotto, non solo come un'abitudine interna.
   (`--root` su `--cli`, "Sfoglia" nella GUI) e ricordata tra i
   lanci della GUI (`settings.py`).
 
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="Parti di un braccio robot" width="100%">
+</p>
+
+<p align="center"><em>Le parti di un braccio robot della libreria pubblica di modelli, con la loro dimensione, e l'anteprima 3D.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="Macchina pick and place" width="100%">
+</p>
+
+<p align="center"><em>Una macchina pick and place assemblata con le sue 167 parti, ciascuna modificabile dall'elenco.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="Parte selezionata" width="100%">
+</p>
+
+<p align="center"><em>Una parte selezionata: sostituirla, spostarla nel cestino, cambiarne il colore o trasformarla.</em></p>
+
 ## 🔒 Sicurezza e protezione
 
 | Minaccia | Difesa | Dove |
@@ -335,7 +357,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         I triangoli reali di un file STL come geometria Qt Quick 3D
 ├── tests/                      Veri test contro veri file STL generati
 ├── docs/                       documenti del progetto
-├── images/                     Media e icone dell'app
+├── images/                     Banner e schermate del README
 ├── tools/                      strumenti del progetto e controlli della CI
 ├── .github/                    workflow di CI e modelli di segnalazione
 ├── build.sh / build.bat        venv + installazione editabile (extra dev+gui) + controllo compilazione + test

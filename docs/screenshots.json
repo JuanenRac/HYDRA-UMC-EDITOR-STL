@@ -1,0 +1,73 @@
+{
+  "screens": [
+    {
+      "file": "robot-arm.png",
+      "alt": {
+        "en": "Robot arm parts",
+        "es": "Piezas de un brazo robot",
+        "fr": "Pièces d'un bras robot",
+        "it": "Parti di un braccio robot",
+        "de": "Teile eines Roboterarms",
+        "zh": "机械臂零件",
+        "ja": "ロボットアームの部品",
+        "pt": "Peças de um braço robótico"
+      },
+      "caption": {
+        "en": "The parts of a robot arm from the public model library, with their size, and the 3D preview.",
+        "es": "Las piezas de un brazo robot de la librería pública de modelos, con su tamaño, y la vista previa 3D.",
+        "fr": "Les pièces d'un bras robot de la bibliothèque publique de modèles, avec leur taille, et l'aperçu 3D.",
+        "it": "Le parti di un braccio robot della libreria pubblica di modelli, con la loro dimensione, e l'anteprima 3D.",
+        "de": "Die Teile eines Roboterarms aus der öffentlichen Modellbibliothek mit ihrer Größe und die 3D-Vorschau.",
+        "zh": "公共模型库中某个机械臂的零件及其大小，以及 3D 预览。",
+        "ja": "公開モデルライブラリのロボットアームの部品とそのサイズ、および 3D プレビュー。",
+        "pt": "As peças de um braço robótico da biblioteca pública de modelos, com o seu tamanho, e a pré-visualização 3D."
+      }
+    },
+    {
+      "file": "machine.png",
+      "alt": {
+        "en": "Pick-and-place machine",
+        "es": "Máquina pick and place",
+        "fr": "Machine de placement",
+        "it": "Macchina pick and place",
+        "de": "Bestückungsautomat",
+        "zh": "贴片机",
+        "ja": "チップマウンター",
+        "pt": "Máquina pick and place"
+      },
+      "caption": {
+        "en": "A pick-and-place machine assembled from its 167 parts, each one editable from the list.",
+        "es": "Una máquina pick and place montada con sus 167 piezas, cada una editable desde la lista.",
+        "fr": "Une machine de placement assemblée à partir de ses 167 pièces, chacune modifiable depuis la liste.",
+        "it": "Una macchina pick and place assemblata con le sue 167 parti, ciascuna modificabile dall'elenco.",
+        "de": "Ein Bestückungsautomat aus seinen 167 Teilen, jedes davon über die Liste bearbeitbar.",
+        "zh": "由 167 个零件组装的贴片机，每个零件都可在列表中编辑。",
+        "ja": "167 個の部品で組み上げたチップマウンター。一覧から各部品を編集できます。",
+        "pt": "Uma máquina pick and place montada com as suas 167 peças, cada uma editável a partir da lista."
+      }
+    },
+    {
+      "file": "heated-beds.png",
+      "alt": {
+        "en": "Selected part",
+        "es": "Pieza seleccionada",
+        "fr": "Pièce sélectionnée",
+        "it": "Parte selezionata",
+        "de": "Ausgewähltes Teil",
+        "zh": "已选零件",
+        "ja": "選択した部品",
+        "pt": "Peça selecionada"
+      },
+      "caption": {
+        "en": "One part selected: replace it, move it to the trash folder, change its colour or transform it.",
+        "es": "Una pieza seleccionada: sustituirla, moverla a la carpeta de papelera, cambiar su color o transformarla.",
+        "fr": "Une pièce sélectionnée : la remplacer, la déplacer vers la corbeille, changer sa couleur ou la transformer.",
+        "it": "Una parte selezionata: sostituirla, spostarla nel cestino, cambiarne il colore o trasformarla.",
+        "de": "Ein ausgewähltes Teil: ersetzen, in den Papierkorbordner verschieben, Farbe ändern oder transformieren.",
+        "zh": "选中一个零件：可替换、移到回收文件夹、更改颜色或进行变换。",
+        "ja": "部品を 1 つ選択した状態：置き換え、ごみ箱フォルダーへの移動、色の変更、変形ができます。",
+        "pt": "Uma peça selecionada: substituí-la, movê-la para a pasta do lixo, mudar a cor ou transformá-la."
+      }
+    }
+  ]
+}
