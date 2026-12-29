@@ -208,6 +208,28 @@ angewendet, nicht nur als interne Gewohnheit.
   (`--root` bei `--cli`, "Durchsuchen" in der GUI) und über
   GUI-Starts hinweg gemerkt (`settings.py`).
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="Teile eines Roboterarms" width="100%">
+</p>
+
+<p align="center"><em>Die Teile eines Roboterarms aus der öffentlichen Modellbibliothek mit ihrer Größe und die 3D-Vorschau.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="Bestückungsautomat" width="100%">
+</p>
+
+<p align="center"><em>Ein Bestückungsautomat aus seinen 167 Teilen, jedes davon über die Liste bearbeitbar.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="Ausgewähltes Teil" width="100%">
+</p>
+
+<p align="center"><em>Ein ausgewähltes Teil: ersetzen, in den Papierkorbordner verschieben, Farbe ändern oder transformieren.</em></p>
+
 ## 🔒 Sicherheit und Schutz
 
 | Bedrohung | Abwehr | Wo |
@@ -343,7 +365,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         Die echten Dreiecke einer STL-Datei als Qt-Quick-3D-Geometrie
 ├── tests/                      Echte Tests gegen echte, generierte STL-Dateien
 ├── docs/                       Dokumente des Projekts
-├── images/                     Medien und App-Icons
+├── images/                     README-Banner und Screenshots
 ├── tools/                      Projektwerkzeuge und CI-Prüfungen
 ├── .github/                    CI-Workflow und Issue-Vorlagen
 ├── build.sh / build.bat        venv + editierbare Installation (dev+gui Extras) + Kompilierprüfung + Tests

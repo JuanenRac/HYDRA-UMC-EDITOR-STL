@@ -198,6 +198,28 @@ A **HYDRA-UMC-EDITOR-STL** é a ferramenta de ambiente de trabalho que edita as 
   sempre substituível (`--root` no `--cli`, «Procurar» na GUI) e lembrada
   entre arranques da GUI (`settings.py`).
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="Peças de um braço robótico" width="100%">
+</p>
+
+<p align="center"><em>As peças de um braço robótico da biblioteca pública de modelos, com o seu tamanho, e a pré-visualização 3D.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="Máquina pick and place" width="100%">
+</p>
+
+<p align="center"><em>Uma máquina pick and place montada com as suas 167 peças, cada uma editável a partir da lista.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="Peça selecionada" width="100%">
+</p>
+
+<p align="center"><em>Uma peça selecionada: substituí-la, movê-la para a pasta do lixo, mudar a cor ou transformá-la.</em></p>
+
 ## 🔒 Segurança e proteção
 
 | Ameaça | Defesa | Onde |
@@ -329,7 +351,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         Os triângulos reais de um ficheiro STL como geometria do Qt Quick 3D
 ├── tests/                      Testes reais contra fixtures STL reais e geradas
 ├── docs/                       documentos do projeto
-├── images/                     Multimédia e ícones da aplicação
+├── images/                     Banner e capturas do README
 ├── tools/                      ferramentas do projeto e verificações da CI
 ├── .github/                    fluxo de CI e modelos de problemas
 ├── build.sh / build.bat        venv + instalação editável (extras dev+gui) + verificação de compilação + testes

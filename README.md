@@ -186,6 +186,28 @@ product feature, not just an internal habit.
   (`--root` on `--cli`, "Browse" in the GUI) and remembered across GUI
   launches (`settings.py`).
 
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/robot-arm.png" alt="Robot arm parts" width="100%">
+</p>
+
+<p align="center"><em>The parts of a robot arm from the public model library, with their size, and the 3D preview.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/machine.png" alt="Pick-and-place machine" width="100%">
+</p>
+
+<p align="center"><em>A pick-and-place machine assembled from its 167 parts, each one editable from the list.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/heated-beds.png" alt="Selected part" width="100%">
+</p>
+
+<p align="center"><em>One part selected: replace it, move it to the trash folder, change its colour or transform it.</em></p>
+
 ## 🔒 Security & Safety
 
 | Threat | Defence | Where |
@@ -317,7 +339,7 @@ HYDRA-UMC-EDITOR-STL/
 │   └── stl_geometry.py         The real triangles of an STL file as Qt Quick 3D geometry
 ├── tests/                      Real tests against real, generated STL fixtures
 ├── docs/                       documents of the project
-├── images/                     Media and app icons
+├── images/                     README banner and screenshots
 ├── tools/                      project tools and CI checks
 ├── .github/                    CI workflow and issue templates
 ├── build.sh / build.bat        venv + editable install (dev+gui extras) + compile-check + tests
