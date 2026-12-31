@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.6] - Screenshots, safety note and shared checks
+
 ### Added
 
 - Screenshots in the README, in the eight languages, and `tools/capture_screenshots.py`, which takes them from the real window placed off the desktop.
