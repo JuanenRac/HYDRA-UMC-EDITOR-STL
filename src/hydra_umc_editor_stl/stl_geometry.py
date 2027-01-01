@@ -17,7 +17,8 @@ import numpy as np
 from PySide6.QtCore import Property, Signal
 from PySide6.QtGui import QVector3D
 from PySide6.QtQuick3D import QQuick3DGeometry
-from stl import mesh as stl_mesh
+
+from .stl_load import load_stl
 
 _FLOATS_PER_VERTEX = 6  # position.xyz + normal.xyz
 _STRIDE_BYTES = _FLOATS_PER_VERTEX * 4  # float32
@@ -63,7 +64,7 @@ class StlGeometry(QQuick3DGeometry):
             self.update()
             return
         try:
-            mesh = stl_mesh.Mesh.from_file(self._source)
+            mesh = load_stl(self._source)
         except Exception:
             # A genuinely unreadable/missing file shows as an empty
             # model in the 3D view (nothing drawn) rather than crashing

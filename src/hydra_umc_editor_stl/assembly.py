@@ -25,7 +25,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-from stl import mesh as stl_mesh
+
+from .stl_load import load_stl
 
 from .stl_ops import part_box
 
@@ -120,7 +121,7 @@ def _mesh_is_millimeters(path: Path, unit: str | None = None) -> bool:
     if unit == "m":
         return False
     try:
-        raw = stl_mesh.Mesh.from_file(str(path))
+        raw = load_stl(path)
     except Exception:
         return False
     if len(raw.vectors) == 0:

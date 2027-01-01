@@ -80,6 +80,11 @@ it.
 hydra-umc-editor-stl --cli remove studio robots-6-dof ar3 base_link.STL
 ```
 
+## `revert <library> <category> <model> <part>`
+
+Puts the latest earlier version of `part` (from `.trash/`) back in its place. The version it replaces goes to `.trash/`,
+so running it again swaps them back. The window has the same as the "Previous version" button.
+
 ## `add <library> <category> <model> <source> [--dest-filename NAME]`
 
 Copies a real, externally-parseable STL into that model's own folder.
@@ -130,7 +135,7 @@ hydra-umc-editor-stl --cli push studio robots-6-dof ar3 --host 192.168.1.100 --u
 
 ## `open-in-urdf-editor <library> <category> <model> [--launch]`
 
-Writes the model as a URDF in a work folder (`urdf_handoff_dir` of the saved settings, else `~/.hydra_umc_editor_stl/urdf_handoff`): the editable parts as fixed links at their home-pose placement, the meshes copied into `meshes/`. The model folder is not touched and an earlier hand-over of the same model is replaced. With `--launch` the URDF editor is started on the file (`main.py --open FILE`); it is looked for as the git checkout `HYDRA-UMC-EDITOR-URDF` next to the others or at `urdf_editor_path` in the saved settings. The window offers the same as a button only when `open_in_urdf_editor` is `true` in the saved settings.
+Writes the model as a URDF in a work folder (`urdf_handoff_dir` of the saved settings, else `~/.hydra_umc_editor_stl/urdf_handoff`): the editable parts as fixed links at their home-pose placement, the meshes copied into `meshes/`. The model folder is not touched; the folder of an earlier hand-over of the same model is renamed with the time, not deleted. The editor runs with the Python of its own `.venv` when it has one, and one that stops within a second is reported as not opened. With `--launch` the URDF editor is started on the file (`main.py --open FILE`); it is looked for as the git checkout `HYDRA-UMC-EDITOR-URDF` next to the others or at `urdf_editor_path` in the saved settings. The window offers the same as a button only when `open_in_urdf_editor` is `true` in the saved settings.
 
 ## `push ... [--lite stl|glb] [--lite-ratio R]`
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import settings
@@ -22,6 +23,7 @@ from .model_catalog import ModelInfo
 
 EDITOR_DIRNAME = "HYDRA-UMC-EDITOR-URDF"
 WORK_DIRNAME = "urdf_handoff"
+START_CHECK_S = 1.0
 
 
 class UrdfBridgeError(RuntimeError):
@@ -57,14 +59,16 @@ def find_urdf_editor(ecosystem_root: Path | None) -> Path | None:
 def prepare_model_for_urdf_editor(model: ModelInfo, ecosystem_root: Path | None, destination: Path | None = None) -> Path:
     """Writes `<destination>/<library>_<category>_<model>/<model>.urdf` with its `meshes/` and returns the URDF path.
     A robot or machine whose home-pose placement is not known here is written with its parts at the origin (the editor is where
-    they are articulated); a folder from an earlier handover of the same model is replaced."""
+    they are articulated); a folder from an earlier handover of the same model is renamed with the time, never deleted:
+    what was edited or exported there stays."""
     editable = [p for p in model.parts if p.editable]
     if not editable:
         raise UrdfBridgeError("this model has no editable (.stl) parts to hand over")
     base = destination if destination is not None else work_root()
     folder = base / f"{model.library}_{model.category}_{model.model_id}".replace("/", "_").replace("\\", "_")
     if folder.exists():
-        shutil.rmtree(folder)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        folder.rename(folder.with_name(f"{folder.name}.{stamp}"))
     meshes = folder / "meshes"
     meshes.mkdir(parents=True)
     for index, part in enumerate(editable):
@@ -74,14 +78,29 @@ def prepare_model_for_urdf_editor(model: ModelInfo, ecosystem_root: Path | None,
     return urdf
 
 
+def _editor_python(editor_main: Path) -> str:
+    """The editor has its own dependencies: its `.venv` when it has one, else the Python that runs this tool."""
+    for candidate in (editor_main.parent / ".venv" / "Scripts" / "python.exe", editor_main.parent / ".venv" / "bin" / "python"):
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
 def launch_urdf_editor(editor_main: Path, urdf: Path) -> subprocess.Popen:
-    """Starts the editor on the file, detached (its own window); this does not wait for it."""
+    """Starts the editor on the file, detached (its own window). An editor that ends within a second did not open."""
     if not editor_main.is_file():
         raise UrdfBridgeError(f"the URDF editor was not found: {editor_main}")
     try:
-        return subprocess.Popen([sys.executable, str(editor_main), "--open", str(urdf)], cwd=str(editor_main.parent))
+        process = subprocess.Popen([_editor_python(editor_main), str(editor_main), "--open", str(urdf)], cwd=str(editor_main.parent))
     except OSError as error:
         raise UrdfBridgeError(str(error)) from error
+    try:
+        code = process.wait(timeout=START_CHECK_S)
+    except subprocess.TimeoutExpired:
+        return process
+    raise UrdfBridgeError(
+        f"the URDF editor stopped as soon as it started (exit code {code}): run its build script so that it has its own .venv"
+    )
 
 
 def open_in_urdf_editor(model: ModelInfo, ecosystem_root: Path | None, launch: bool = True) -> Path:
