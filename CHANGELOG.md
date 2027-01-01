@@ -4,6 +4,23 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- "Previous version" button in the window and `--cli revert`: swaps a part with its latest earlier version.
+
+### Fixed
+
+- A number typed with a decimal comma is read whole ("25,4" was applied as 25 and a scale of "0,5" as 1). A field that is not a number changes nothing and says so.
+- The button that fixes a drag applies it in the units of the file, not in the unit chosen for the typed fields.
+- The rotation and scale fields are cleared after applying and on changing part, and what is still typed in them is shown next to the button.
+- The result message of a change stays on screen, and the selected part stays selected after transforming or replacing it.
+- A text STL with several solids keeps all of them when it is transformed.
+- A part with "__" in its name is restored under its own name and folder.
+- A pushed or handed-over URDF states the scale of millimetre meshes.
+- The push window shows what would be left out or arrive at the origin, and a partly placed robot or machine is refused unless forced.
+- A second hand-over to the URDF editor renames the earlier work folder instead of deleting it.
+- The URDF editor is started with its own `.venv`, and one that stops at once is reported as not opened.
+
 ## [0.2.6] - Screenshots, safety note and shared checks
 
 ### Added

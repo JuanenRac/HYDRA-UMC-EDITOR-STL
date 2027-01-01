@@ -30,11 +30,12 @@ from . import i18n, settings
 from .diagnostics import guarded
 from . import __version__
 from .assembly import assembled_bounds, assembled_transforms, placement_matrix
-from .catalog_push import CatalogPushError, ServerClient
+from .catalog_push import CatalogPushError, ServerClient, push_warnings
 from .urdf_bridge import UrdfBridgeError, handoff_enabled, open_in_urdf_editor
 from .model_catalog import is_independent_parts_category, list_categories, list_models, load_model
 from .part_colors import DEFAULT_COLOR, load_part_colors, save_part_color
 from .stl_geometry import StlGeometry
+from .typed_number import parse_number
 from .stl_ops import (
     StlOpsError,
     add_part,
@@ -44,6 +45,7 @@ from .stl_ops import (
     remove_part,
     replace_part,
     restore_from_trash,
+    revert_part,
     transform_part,
     unique_part_filename,
 )
@@ -303,7 +305,7 @@ class EditorBridge(QObject):
         self._parts = []
         self.partsChanged.emit()
 
-    def _refresh_parts(self) -> None:
+    def _refresh_parts(self, keep: str = "") -> None:
         if self._overlay_path:
             self._overlay_path, self._overlay_placement = "", []
             self.overlayChanged.emit()
@@ -351,7 +353,7 @@ class EditorBridge(QObject):
                 # push the camera far away from a meter-scale model.
                 self._bounds_radius = max(diagonal / 2, 1e-3)
         self.partsChanged.emit()
-        self._selected_part = ""
+        self._selected_part = keep if any(p["filename"] == keep for p in self._parts) else ""
         self.selectionChanged.emit()
         if model is not None:
             self._set_status(i18n.t(self._lang, "status_model_loaded", count=len(model.parts), model=self._model))
@@ -363,25 +365,55 @@ class EditorBridge(QObject):
 
     # --- real STL operations --------------------------------------------
 
-    @Slot(float, float, float, float, float, float, float)
-    @Slot(float, float, float, float, float, float, float, str)
-    @guarded()
-    def applyTransform(self, tx: float, ty: float, tz: float, rx: float, ry: float, rz: float, scale: float, unit: str = "file") -> None:
+    @Slot(str, str, str, str, str, str, str, str, result=bool)
+    @guarded(False)
+    def applyTransformText(self, tx: str, ty: str, tz: str, rx: str, ry: str, rz: str, scale: str, unit: str) -> bool:
+        """The fields as typed (decimal point or comma). One that is not a number stops the whole change."""
+        typed = (tx, ty, tz, rx, ry, rz, scale)
+        values = [parse_number(text, 1.0 if index == 6 else 0.0) for index, text in enumerate(typed)]
+        for text, value in zip(typed, values, strict=True):
+            if value is None:
+                self._set_status(i18n.t(self._lang, "msg_invalid_number", value=text))
+                return False
+        return self.applyTransform(*values, unit)  # type: ignore[misc,arg-type]
+
+    @Slot(float, float, float, float, float, float, float, result=bool)
+    @Slot(float, float, float, float, float, float, float, str, result=bool)
+    @guarded(False)
+    def applyTransform(self, tx: float, ty: float, tz: float, rx: float, ry: float, rz: float, scale: float, unit: str = "file") -> bool:
         model = self._load_selected_model()
         if model is None or not self._selected_part:
             self._set_status(i18n.t(self._lang, "msg_select_part_first"))
-            return
+            return False
         try:
             bbox = transform_part(model.path, self._selected_part, (tx, ty, tz), (rx, ry, rz), scale, unit=unit)
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_transform_failed", error=str(error)))
-            return
+            return False
+        # The list is refreshed first: refreshing writes its own message.
+        self._refresh_parts(keep=self._selected_part)
         self._set_status(i18n.t(
             self._lang, "msg_transform_applied",
-            min=", ".join(f"{v:.1f}" for v in bbox.min_xyz),
-            max=", ".join(f"{v:.1f}" for v in bbox.max_xyz),
+            min=", ".join(f"{v:.4g}" for v in bbox.min_xyz),
+            max=", ".join(f"{v:.4g}" for v in bbox.max_xyz),
         ))
-        self._refresh_parts()
+        return True
+
+    @Slot()
+    @guarded()
+    def revertSelectedPart(self) -> None:
+        model = self._load_selected_model()
+        if model is None or not self._selected_part:
+            self._set_status(i18n.t(self._lang, "msg_select_part_first"))
+            return
+        name = self._selected_part
+        try:
+            revert_part(model.path, name)
+        except (StlOpsError, OSError) as error:
+            self._set_status(i18n.t(self._lang, "msg_revert_failed", error=str(error)))
+            return
+        self._refresh_parts(keep=name)
+        self._set_status(i18n.t(self._lang, "msg_revert_done", name=name))
 
     @Slot(str)
     @guarded()
@@ -396,8 +428,8 @@ class EditorBridge(QObject):
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_replace_failed", error=str(error)))
             return
+        self._refresh_parts(keep=self._selected_part)
         self._set_status(i18n.t(self._lang, "msg_replace_done"))
-        self._refresh_parts()
 
     @Slot()
     @guarded()
@@ -411,8 +443,9 @@ class EditorBridge(QObject):
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_remove_failed", error=str(error)))
             return
-        self._set_status(i18n.t(self._lang, "msg_remove_done", name=self._selected_part))
+        name = self._selected_part
         self._refresh_parts()
+        self._set_status(i18n.t(self._lang, "msg_remove_done", name=name))
 
     @Slot(result="QVariantList")
     @guarded(default=[])
@@ -433,8 +466,8 @@ class EditorBridge(QObject):
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_restore_failed", error=str(error)))
             return
-        self._set_status(i18n.t(self._lang, "msg_restore_done", name=restored))
         self._refresh_parts()
+        self._set_status(i18n.t(self._lang, "msg_restore_done", name=restored))
 
     # --- extras that are off unless the saved settings switch them on ------------------------------------------
 
@@ -529,10 +562,7 @@ class EditorBridge(QObject):
         # OTHER mutation here does (they all move/rename/remove the file
         # itself, so dropping selection is the honest outcome there -
         # setting a color changes none of that).
-        selected = self._selected_part
-        self._refresh_parts()
-        self._selected_part = selected
-        self.selectionChanged.emit()
+        self._refresh_parts(keep=self._selected_part)
 
     @Slot(str, str)
     @guarded()
@@ -547,8 +577,8 @@ class EditorBridge(QObject):
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_add_failed", error=str(error)))
             return
-        self._set_status(i18n.t(self._lang, "msg_add_done", name=filename))
         self._refresh_parts()
+        self._set_status(i18n.t(self._lang, "msg_add_done", name=filename))
 
     # --- copy / paste / cut ----------------------------------------------
     # A real clipboard, not just a filename reference: copySelectedPart()
@@ -604,8 +634,8 @@ class EditorBridge(QObject):
         except (StlOpsError, OSError) as error:
             self._set_status(i18n.t(self._lang, "msg_add_failed", error=str(error)))
             return
-        self._set_status(i18n.t(self._lang, "msg_paste_done", name=filename))
         self._refresh_parts()
+        self._set_status(i18n.t(self._lang, "msg_paste_done", name=filename))
 
     @Slot()
     @guarded()
@@ -627,6 +657,19 @@ class EditorBridge(QObject):
     @Property(str, notify=pushStateChanged)
     def pushStatus(self) -> str:
         return self._push_status
+
+    @Slot(str, result=str)
+    @guarded('')
+    def pushWarnings(self, category: str) -> str:
+        """What the push of the selected model would leave out or get wrong, one line each; empty when nothing."""
+        model = self._load_selected_model()
+        if model is None:
+            return ""
+        lines = push_warnings(
+            model, category or self._category, self._ecosystem_root,
+            translate=lambda key, **values: i18n.t(self._lang, key, **values),
+        )
+        return "\n".join([i18n.t(self._lang, "push_warnings_title"), *lines]) if lines else ""
 
     @Slot(str, int, str, str, str, bool, bool, bool)
     @guarded()

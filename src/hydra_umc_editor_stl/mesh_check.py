@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-from stl import mesh as stl_mesh
+
+from .stl_load import load_stl
 
 #: A triangle whose area is below this (in the squared unit of the file) has no area.
 DEGENERATE_AREA = 1e-12
@@ -100,7 +101,7 @@ def check_vectors(vectors: np.ndarray, normals: np.ndarray | None = None) -> Mes
 def check_stl(path: Path) -> MeshReport | None:
     """The report of an STL file, or None when it cannot be read (the file check of the editor says that)."""
     try:
-        mesh = stl_mesh.Mesh.from_file(str(path))
+        mesh = load_stl(path)
     except Exception:
         return None
     return check_vectors(mesh.vectors, mesh.normals)

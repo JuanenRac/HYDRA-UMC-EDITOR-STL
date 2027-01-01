@@ -408,6 +408,7 @@ ApplicationWindow {
     Dialog {
         id: pushDialog
         modal: true
+        onOpened: pushWarningsLabel.text = backend.pushWarnings(pushCategoryField.text)
         anchors.centerIn: parent
         width: 420
         padding: 22
@@ -426,7 +427,7 @@ ApplicationWindow {
             GameField { id: pushUsernameField; Layout.fillWidth: true; placeholderText: ui("push_username_placeholder") }
             GameField { id: pushPasswordField; Layout.fillWidth: true; placeholderText: ui("push_password_placeholder"); echoMode: pwEye1.revealed ? TextInput.Normal : TextInput.Password; rightPadding: 44; EyeButton { id: pwEye1 } }
             ListLabel { text: ui("push_category_label") }
-            GameField { id: pushCategoryField; Layout.fillWidth: true }
+            GameField { id: pushCategoryField; Layout.fillWidth: true; onEditingFinished: pushWarningsLabel.text = backend.pushWarnings(text) }
             RowLayout {
                 Layout.fillWidth: true
                 CheckBox { id: pushOverwriteCheck; text: ui("push_overwrite_checkbox") }
@@ -434,6 +435,14 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 CheckBox { id: pushForceCheck; checked: false; text: ui("push_force_checkbox") }
+            }
+            LabelText {
+                id: pushWarningsLabel
+                visible: text.length > 0
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+                color: window.amber
+                font.pixelSize: 10
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1050,14 +1059,13 @@ ApplicationWindow {
                                         accent: window.blue
                                         enabled: !!backend.selectedPart
                                         onClicked: {
-                                            backend.applyTransform(
-                                                gizmoState.pendingOffset.x, gizmoState.pendingOffset.y, gizmoState.pendingOffset.z,
-                                                parseFloat(rxField.text) || 0, parseFloat(ryField.text) || 0, parseFloat(rzField.text) || 0,
-                                                parseFloat(scaleField.text) || 1,
-                                    unitCombo.currentValue || "file"
-                                            )
-                                            gizmoState.resetForSelection()
-                                            rxField.text = "0"; ryField.text = "0"; rzField.text = "0"; scaleField.text = "1"
+                                            // The drag happened in the scene, so it is in the units of the file.
+                                            if (backend.applyTransformText(
+                                                    String(gizmoState.pendingOffset.x), String(gizmoState.pendingOffset.y), String(gizmoState.pendingOffset.z),
+                                                    rxField.text, ryField.text, rzField.text, scaleField.text, "file")) {
+                                                gizmoState.resetForSelection()
+                                                window.resetTransformFields()
+                                            }
                                         }
                                     }
                                     Rectangle { Layout.fillWidth: true; height: 1; color: window.border }
@@ -1190,12 +1198,29 @@ ApplicationWindow {
                                 accent: window.blue
                                 Layout.fillWidth: true
                                 enabled: !!backend.selectedPart
-                                onClicked: backend.applyTransform(
-                                    parseFloat(txField.text) || 0, parseFloat(tyField.text) || 0, parseFloat(tzField.text) || 0,
-                                    parseFloat(rxField.text) || 0, parseFloat(ryField.text) || 0, parseFloat(rzField.text) || 0,
-                                    parseFloat(scaleField.text) || 1,
-                                    unitCombo.currentValue || "file"
-                                )
+                                onClicked: {
+                                    if (backend.applyTransformText(
+                                            txField.text, tyField.text, tzField.text, rxField.text, ryField.text, rzField.text,
+                                            scaleField.text, unitCombo.currentValue || "file"))
+                                        window.resetTransformFields()
+                                }
+                            }
+                            // What the button will also apply from the closed Edit popup.
+                            LabelText {
+                                visible: rxField.text !== "0" || ryField.text !== "0" || rzField.text !== "0" || scaleField.text !== "1"
+                                text: ui("lbl_rotate") + " " + rxField.text + " / " + ryField.text + " / " + rzField.text
+                                      + "\n" + ui("lbl_scale") + " " + scaleField.text
+                                color: window.amber
+                                font.pixelSize: 10
+                                wrapMode: Text.WordWrap
+                                Layout.fillWidth: true
+                            }
+                            GameButton {
+                                text: ui("btn_revert_part")
+                                accent: "#264966"
+                                Layout.fillWidth: true
+                                enabled: !!backend.selectedPart
+                                onClicked: backend.revertSelectedPart()
                             }
 
                             Rectangle { Layout.fillWidth: true; height: 1; color: window.border }
@@ -1252,6 +1277,23 @@ ApplicationWindow {
                     }
                 }
             }
+        }
+    }
+
+    // Values typed for one part are never carried over to the next one.
+    property string transformPart: ""
+
+    function resetTransformFields() {
+        txField.text = "0"; tyField.text = "0"; tzField.text = "0"
+        rxField.text = "0"; ryField.text = "0"; rzField.text = "0"; scaleField.text = "1"
+    }
+
+    Connections {
+        target: backend
+        function onSelectionChanged() {
+            if (backend.selectedPart === window.transformPart) return
+            window.transformPart = backend.selectedPart
+            window.resetTransformFields()
         }
     }
 

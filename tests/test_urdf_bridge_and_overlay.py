@@ -67,7 +67,14 @@ def test_an_editor_is_found_only_as_a_git_checkout_with_a_main_py(tmp_path: Path
 
 def test_the_editor_is_started_on_the_file(tmp_path: Path, ecosystem_root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[list[str]] = []
-    monkeypatch.setattr(urdf_bridge.subprocess, "Popen", lambda cmd, cwd=None: calls.append(cmd))
+    class _Running:
+        def __init__(self, cmd: list[str], cwd: str | None = None) -> None:
+            calls.append(cmd)
+
+        def wait(self, timeout: float) -> int:
+            raise urdf_bridge.subprocess.TimeoutExpired("editor", timeout)
+
+    monkeypatch.setattr(urdf_bridge.subprocess, "Popen", _Running)
     editor = ecosystem_root / "HYDRA-UMC-EDITOR-URDF"
     (editor / ".git").mkdir(parents=True)
     (editor / "main.py").write_text("", encoding="utf-8")

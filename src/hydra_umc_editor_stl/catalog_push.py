@@ -35,6 +35,7 @@ import json
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from pathlib import Path
 from xml.dom import minidom
 
@@ -106,16 +107,23 @@ def _origin_attributes(model: ModelInfo, part_filename: str, placement: PartPlac
     return xyz, " ".join(f"{v:.9g}" for v in (roll, pitch, yaw))
 
 
-def push_warnings(model: ModelInfo, category: str, ecosystem_root: Path | None = None) -> list[str]:
-    """What a push would leave out or get wrong, so the operator can decide first."""
+def push_warnings(
+    model: ModelInfo, category: str, ecosystem_root: Path | None = None, translate: Callable[..., str] | None = None,
+) -> list[str]:
+    """What a push would leave out or get wrong, so the operator can decide first. `translate(key, **values)` words the
+    warnings of the window; without it they are the English ones of the command line."""
     warnings: list[str] = []
     skipped = [p.filename for p in model.parts if not p.editable]
     if skipped:
-        warnings.append(f"{len(skipped)} part(s) are not .stl files and will not be uploaded (for example {skipped[0]}).")
+        warnings.append(
+            translate("push_warn_skipped", count=len(skipped), example=skipped[0]) if translate else
+            f"{len(skipped)} part(s) are not .stl files and will not be uploaded (for example {skipped[0]})."
+        )
     if not is_independent_parts_category(category):
         unplaced = _unplaced_parts(model, home_placements(model, ecosystem_root))
         if unplaced:
             warnings.append(
+                translate("push_warn_unplaced", count=len(unplaced), example=unplaced[0]) if translate else
                 f"Parts of a robot or machine are stored in their own link frame and the home-pose placement of "
                 f"{len(unplaced)} part(s) is not known here (for example {unplaced[0]}): they would sit at the origin. "
                 "Articulate the model with HYDRA-UMC-EDITOR-URDF, or check that HYDRA-UMC-SUITE is next to this checkout."
@@ -145,10 +153,15 @@ def build_assembly_urdf(model: ModelInfo, placements: dict[str, PartPlacement] |
         link_el = ET.SubElement(root, "link")
         link_el.set("name", link_name)
         mesh_ref = f"meshes/{_upload_filename(index, part.filename)}"
+        # The joints are in metres: a mesh authored in millimetres has to say so, or it is read 1000 times too big.
+        millimeters = _mesh_is_millimeters(model.path / part.filename, unit_from_metadata(model.metadata))
         for tag in ("visual", "collision"):
             el = ET.SubElement(link_el, tag)
             geometry_el = ET.SubElement(el, "geometry")
-            ET.SubElement(geometry_el, "mesh").set("filename", mesh_ref)
+            mesh_el = ET.SubElement(geometry_el, "mesh")
+            mesh_el.set("filename", mesh_ref)
+            if millimeters:
+                mesh_el.set("scale", "0.001 0.001 0.001")
 
         joint_el = ET.SubElement(root, "joint")
         joint_el.set("name", f"{link_name}_fixed")
@@ -343,11 +356,12 @@ class ServerClient:
         self.last_placed_parts = 0
         if not is_independent_parts_category(category):
             placements = home_placements(model, ecosystem_root)
-            self.last_placed_parts = len(editable_parts) - len(_unplaced_parts(model, placements))
-            if self.last_placed_parts == 0 and not allow_stacked:
+            unplaced = _unplaced_parts(model, placements)
+            self.last_placed_parts = len(editable_parts) - len(unplaced)
+            if unplaced and not allow_stacked:
                 raise CatalogPushError(
-                    "Not pushed: the home-pose placement of this robot or machine is not known here, so its parts "
-                    "would arrive stacked at the origin. Articulate it with HYDRA-UMC-EDITOR-URDF, check that "
+                    f"Not pushed: the home-pose placement of {len(unplaced)} of {len(editable_parts)} part(s) of this robot "
+                    f"or machine is not known here (for example {unplaced[0]}), so they would arrive stacked at the origin. Articulate it with HYDRA-UMC-EDITOR-URDF, check that "
                     "HYDRA-UMC-SUITE is next to this checkout, or pass allow_stacked=True (--allow-stacked-push) "
                     "to send it anyway."
                 )

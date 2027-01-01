@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 from stl import mesh as stl_mesh
 from hydra_umc_editor_stl.finite import is_finite
+from hydra_umc_editor_stl.stl_load import load_stl
 
 STL_TRASH_DIRNAME = ".trash"
 STL_SUFFIXES = (".stl",)
@@ -69,7 +70,7 @@ def part_box(path: Path) -> BoundingBox | None:
     if key in _box_cache:
         return _box_cache[key]
     try:
-        mesh = stl_mesh.Mesh.from_file(str(path))
+        mesh = load_stl(path)
         box = _bounding_box(mesh) if len(mesh.vectors) > 0 else None
     except Exception:
         box = None
@@ -140,7 +141,7 @@ def is_real_stl(path: Path) -> bool:
     if _is_truncated_binary(path):
         return False
     try:
-        parsed = stl_mesh.Mesh.from_file(str(path))
+        parsed = load_stl(path)
     except Exception:
         return False
     return len(parsed.vectors) > 0
@@ -161,7 +162,7 @@ def _read_mesh(path: Path) -> stl_mesh.Mesh:
     if _is_truncated_binary(path):
         raise StlOpsError(f"{path.name} is cut short: its header promises more triangles than the file holds")
     try:
-        mesh = stl_mesh.Mesh.from_file(str(path))
+        mesh = load_stl(path)
     except Exception as error:  # numpy-stl raises ValueError/AssertionError/struct.error on a corrupt file
         raise StlOpsError(f"{path.name} is not a readable STL file: {error}") from error
     if len(mesh.vectors) == 0:
@@ -186,8 +187,23 @@ def _unique_trash_path(model_dir: Path, filename: str) -> Path:
     trash_dir = model_dir / STL_TRASH_DIRNAME
     trash_dir.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    safe_name = filename.replace("/", "__")
-    return trash_dir / f"{stamp}_{safe_name}"
+    return trash_dir / f"{stamp}_{_trash_name(filename)}"
+
+
+def _trash_name(filename: str) -> str:
+    """How a part name is written in `.trash/`. A plain name stays as it is; a name with a folder, or one that holds
+    "__" (what the folder separator was once written as), is marked with "=" and escaped so it reads back exactly."""
+    if "/" not in filename and "__" not in filename and not filename.startswith("="):
+        return filename
+    return "=" + filename.replace("%", "%25").replace("/", "%2F")
+
+
+def _original_name(model_dir: Path, stored: str) -> str:
+    if stored.startswith("="):
+        return stored[1:].replace("%2F", "/").replace("%25", "%")
+    # An entry written before: "__" stood for "/", but only when that folder is really part of the model.
+    folded = stored.replace("__", "/")
+    return folded if (model_dir / folded).parent.is_dir() else stored
 
 
 TRANSLATION_UNITS = ("file", "mm", "m")
@@ -361,7 +377,7 @@ def list_trash(model_dir: Path) -> list[dict]:
             continue
         stamp, sep, rest = item.name.partition("_")
         if sep and stamp.endswith("Z") and stamp[:8].isdigit():
-            entries.append({"entry": item.name, "original": rest.replace("__", "/"), "stamp": stamp})
+            entries.append({"entry": item.name, "original": _original_name(model_dir, rest), "stamp": stamp})
         else:
             entries.append({"entry": item.name, "original": item.name, "stamp": ""})
     entries.sort(key=lambda e: (e["stamp"], e["entry"]), reverse=True)
@@ -387,6 +403,25 @@ def restore_from_trash(model_dir: Path, entry: str) -> str:
     except OSError as error:
         raise StlOpsError(f"could not restore {entry}: {error}") from error
     return restored
+
+
+def revert_part(model_dir: Path, filename: str) -> None:
+    """Puts the latest earlier version of `filename` back in its place. The version it replaces goes to `.trash/`, so
+    doing it again brings that one back."""
+    target = _part_path(model_dir, filename)
+    if not target.is_file():
+        raise StlOpsError(f"no such part: {filename}")
+    entry = next((e for e in list_trash(model_dir) if e["stamp"] and e["original"] == filename), None)
+    if entry is None:
+        raise StlOpsError(f"there is no earlier version of {filename}")
+    source = model_dir / STL_TRASH_DIRNAME / entry["entry"]
+    if not is_real_stl(source):
+        raise StlOpsError(f"the earlier version of {filename} is not a readable STL file")
+    try:
+        shutil.copy2(target, _unique_trash_path(model_dir, filename))
+        os.replace(source, target)
+    except OSError as error:
+        raise StlOpsError(f"could not revert {filename}: {error}") from error
 
 
 def empty_trash(model_dir: Path, confirmed: bool) -> int:

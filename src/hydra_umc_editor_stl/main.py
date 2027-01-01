@@ -28,7 +28,7 @@ from .library_sync import LibrarySyncError, sync_libraries
 from .mesh_diff import diff_with_trash, render_diff_with_trash
 from .model_catalog import LIBRARY_DIR_ENV, list_categories, list_models, load_model, shared_library_dir
 from .urdf_bridge import UrdfBridgeError, open_in_urdf_editor
-from .stl_ops import StlOpsError, add_part, remove_part, replace_part, transform_part
+from .stl_ops import StlOpsError, add_part, remove_part, replace_part, revert_part, transform_part
 
 
 def default_ecosystem_root() -> Path:
@@ -138,6 +138,20 @@ def cmd_remove(args: argparse.Namespace) -> int:
         print(f"Remove failed: {error}", file=sys.stderr)
         return 1
     print(f"Moved {args.part} to {destination}")
+    return 0
+
+
+def cmd_revert(args: argparse.Namespace) -> int:
+    model_dir = _resolve_model_dir(args)
+    if model_dir is None:
+        print(f"No such model: {args.library}/{args.category}/{args.model}", file=sys.stderr)
+        return 1
+    try:
+        revert_part(model_dir, args.part)
+    except StlOpsError as error:
+        print(f"Revert failed: {error}", file=sys.stderr)
+        return 1
+    print(f"The previous version of {args.part} is back (run again to swap them)")
     return 0
 
 
@@ -335,6 +349,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_model_selector_args(remove_p)
     remove_p.add_argument("part", help="Part filename to remove.")
     remove_p.set_defaults(func=cmd_remove)
+
+    revert_p = subparsers.add_parser("revert", help="Swap one part with its latest earlier version in .trash/.")
+    _add_model_selector_args(revert_p)
+    revert_p.add_argument("part", help="Part filename to take back to its earlier version.")
+    revert_p.set_defaults(func=cmd_revert)
 
     add_p = subparsers.add_parser("add", help="Add a new STL part to a model.")
     _add_model_selector_args(add_p)
